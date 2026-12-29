@@ -16,7 +16,7 @@ patches {
     about {
         name = "Queue FAB Patches"
         description = "Adds a scroll-to-end floating button to the AntennaPod queue (playlist) screen"
-        source = "https://github.com/AlterWikiApp/Antennapod-3.13.0-Morphe-patch-floating-button-jump-to-top-of-playlist"
+        source = "https://github.com/AlterWikiApp/Antennapod-3.13.0-Morphe-patch-floating-button-jump-to-end-of-playlist"
         author = "AlterWikiApp"
         contact = "na"
         website = "na"

@@ -14,6 +14,35 @@ Morphe-Patch für **AntennaPod 3.13.0** (`de.danoeh.antennapod`). Er fügt in de
 3. `QueueFragment.onCreateView`: genau ein zusätzlicher `invoke-static`-Aufruf vor `return-object`; er übergibt die Root-View an die Extension.
 4. Neu gemergte Extension-Klassen unter `app/queuefab/extension/`.
 
+## Komplett-Automation unter Linux
+
+`patch-antennapod.sh` übernimmt den gesamten Ablauf ohne Root-Rechte: bei Bedarf lokales JDK 21, Android SDK 36 und apktool herunterladen, Patch-Projekt bereitstellen, Bundle bauen, APK patchen und das Ergebnis verifizieren. Beim ersten Lauf ist eine Internetverbindung erforderlich; Werkzeuge werden unter `.antennapod-patch-work` zwischengespeichert.
+
+Vorausgesetzt werden nur `bash`, `curl`, `tar`, `gzip`, `unzip` sowie die Original-APK und eine `morphe-desktop-*-all.jar` im Eingabeverzeichnis. Standard ist `~/Apps/antennapod-patch`:
+
+```bash
+chmod +x patch-antennapod.sh
+./patch-antennapod.sh
+```
+
+Ein anderes Verzeichnis kann als Argument übergeben werden:
+
+```bash
+./patch-antennapod.sh /home/dominik/Apps/antennapod-patch
+```
+
+Wird das Script allein außerhalb des Projekt-Repositories gespeichert, lädt es den Projektstand von `main` selbst herunter. Die Ergebnisdatei heißt `AntennaPod-3.13.0-patched.apk` und liegt im Eingabeverzeichnis; die Original-APK bleibt unverändert. Optionale Überschreibungen sind `ANTENNAPOD_APK`, `ANTENNAPOD_MORPHE_JAR`, `ANTENNAPOD_TOOLS_DIR` und `ANTENNAPOD_PROJECT_TARBALL`.
+
+Nach dem Merge in `main` kann das Script auch allein geladen werden:
+
+```bash
+curl -fL -o patch-antennapod.sh https://raw.githubusercontent.com/AlterWikiApp/Antennapod-3.13.0-Morphe-patch-floating-button-jump-to-end-of-playlist/main/patch-antennapod.sh
+chmod +x patch-antennapod.sh
+./patch-antennapod.sh
+```
+
+Das Script installiert nichts auf einem Android-Gerät. Vor der Installation der erzeugten APK Daten sichern und die Original-App wegen der abweichenden Signatur deinstallieren.
+
 ## Voraussetzungen
 
 - JDK 21 oder neuer
@@ -82,7 +111,8 @@ Quelle: <https://f-droid.org/repo/de.danoeh.antennapod_3130095.apk>
 - SHA-256 Original: `61ebc5e7fba80c671e227363dd43b62ee0a1b572a5dcb66593877a9131765b95`
 - Build: `./gradlew buildAndroid` — **BUILD SUCCESSFUL**
 - Patchlauf mit Morphe Desktop 2.8.0 und `--validate` — **Patch angewendet, keine Fehler**
-- `./verify-patched-apk.sh` — **8/8 Prüfungen bestanden**
+- `patch-antennapod.sh` mit Morphe Desktop 2.10.0-dev.3 — Komplettlauf mit leerem Werkzeug-Cache, Standalone-Projekt-Download und Start ohne installiertes Java jeweils erfolgreich
+- `./verify-patched-apk.sh` — **8/8 Prüfungen bestanden**; `bash -n` und ShellCheck ohne Befunde
 - SHA-256 der gepatchten APK im finalen Testlauf: `88d88c06e18b928982b7e1f6d80a891bd5bae768098ce4048a3de11408b46f75` (Signatur und Zeitstempel können weitere Builds verändern)
 
 Diff Original ↔ gepatcht:
@@ -107,6 +137,7 @@ patches/src/main/kotlin/app/queuefab/patches/
 extensions/extension/src/main/java/app/queuefab/extension/
 └── QueueScrollToEndExtension.java
 verify-patched-apk.sh
+patch-antennapod.sh
 ```
 
 ## Anpassen
